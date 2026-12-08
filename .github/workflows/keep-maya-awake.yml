@@ -1,0 +1,26 @@
+name: Keep Maya awake
+
+on:
+  schedule:
+    # Every 6 hours (Streamlit sleeps apps after 12 hours without traffic)
+    - cron: "0 */6 * * *"
+  workflow_dispatch: # lets you run it by hand from the Actions tab before a demo
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Wake Maya
+        run: python wake_maya.py
